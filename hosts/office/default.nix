@@ -34,21 +34,7 @@
     LIBVA_DRIVER_NAME = "nvidia";
     XDG_SESSION_TYPE = "wayland";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-    NIXOS_OZONE_WL = "1";
-    
-    # Software cursor fallback in case hardware cursor flickers or stays invisible
-    WLR_NO_HARDWARE_CURSORS = "1";
-	HYPRCURSOR_ENABLED = "0";
-
-  	# NVIDIA specific Wayland fixes
-  	# GBM_BACKEND = "nvidia-drm";
-
   };
-
-  boot.kernelParams = [
-    "iommu=pt"
-    "amd_iommu=off"
-  ];
 
   environment.systemPackages = with pkgs; [
     btop

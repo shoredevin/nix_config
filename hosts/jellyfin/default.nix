@@ -132,6 +132,24 @@ virtualisation.oci-containers = {
   };
 };
 
+  sops.secrets.linode_api_token = {
+	sopsFile = ../../secrets/linode.yaml;
+    mode = "0400";
+  };
+
+  security.acme = {
+    acceptTerms = true;
+    certs."theshore.family" = {
+      domain = "jellyfin.theshore.family";
+      extraDomainNames = [ "ripper.theshore.family" ];
+      dnsProvider = "linode";
+      dnsResolver = "1.1.1.1:53";
+      credentialFiles."LINODE_TOKEN_FILE" = config.sops.secrets.linode_api_token.path;
+      group = "nginx";
+    };
+	defaults.email = "shore.devin@gmail.com";
+  };
+
   services.nginx = {
     enable = true;
 
@@ -143,9 +161,8 @@ virtualisation.oci-containers = {
     # Define your virtual hosts (reverse proxies)
     virtualHosts = {
       "jellyfin.theshore.family" = {
-		forceSSL = true;
-        sslCertificate = "/etc/ssl/certs/theshore.family/fullchain.pem";
-        sslCertificateKey = "/etc/ssl/certs/theshore.family/privkey.pem";
+        forceSSL = true;
+        useACMEHost = "theshore.family";
         locations."/" = {
           proxyPass = "http://127.0.0.1:8096";
           proxyWebsockets = true; # Required for Jellyfin real-time sync / websockets
@@ -160,9 +177,8 @@ virtualisation.oci-containers = {
 
       "ripper.theshore.family" = {
         forceSSL = true;
-        sslCertificate = "/etc/ssl/certs/theshore.family/fullchain.pem";
-        sslCertificateKey = "/etc/ssl/certs/theshore.family/privkey.pem";
-		locations."/" = {
+        useACMEHost = "theshore.family";
+        locations."/" = {
           proxyPass = "http://127.0.0.1:8080";
           extraConfig = ''
             proxy_set_header Host $host;
@@ -172,49 +188,6 @@ virtualisation.oci-containers = {
           '';
         };
       };
-    };
-  };
-
-environment.etc."certsync/sync-certs.sh" = {
-    text = ''
-#!/usr/bin/env bash
-
-# Pull wildcard certs from Linode using rsync with --copy-links (-L)
-rsync -avzL -e "ssh -i /home/dshore/.ssh/id_ed25519" root@45.56.99.207:/etc/letsencrypt/live/theshore.family/ /etc/ssl/certs/theshore.family/
-
-# Fix permissions so the Nginx system user can read the private key
-chown -R root:nginx /etc/ssl/certs/theshore.family
-chmod 0750 /etc/ssl/certs/theshore.family
-chmod 0640 /etc/ssl/certs/theshore.family/privkey.pem
-chmod 0644 /etc/ssl/certs/theshore.family/*.pem
-
-# Check if rsync succeeded, then reload local Nginx
-if [ $? -eq 0 ]; then
-    systemctl reload nginx
-fi
-	'';
-    mode = "0755"; # Make the script executable automatically
-  };
-
-systemd.services.cert-sync = {
-    description = "Sync wildcard SSL certificates from Linode";
-    path = [ pkgs.bash pkgs.rsync pkgs.openssh ];
-    script = ''
-      /etc/certsync/sync-certs.sh
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
-    };
-  };
-
-  # Define the systemd timer to trigger the service daily
-  systemd.timers.cert-sync = {
-    description = "Daily timer for SSL certificate synchronization";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "daily";
-      Persistent = true; # If the server was off, run immediately upon boot
     };
   };
 

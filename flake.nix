@@ -27,12 +27,14 @@
         ./modules/core/boot.nix
         ./modules/apps/firefox.nix
 		./users/dshore/default.nix
-        home-manager.nixosModules.home-manager {
+        
+		home-manager.nixosModules.home-manager {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-	  home-manager.backupFileExtension = "backup";
+	  	  home-manager.backupFileExtension = "backup";
         }
-	sops-nix.nixosModules.sops
+	  
+		sops-nix.nixosModules.sops
         disko.nixosModules.disko
       ];
       
@@ -51,7 +53,6 @@
         thunkpad         = mkHost { hostName = "thunkpad"; };
         livingroom       = mkHost { hostName = "livingroom"; };
         jellyfin         = mkHost { hostName = "jellyfin"; diskDevice = "/dev/nvme0n1";  };
-		poo              = mkHost { hostName = "poo"; };
         vm               = mkHost { hostName = "vm"; diskDevice = "/dev/vda"; };
       };  
     };  

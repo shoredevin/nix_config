@@ -9,7 +9,7 @@ P0 - Broken / security
 1. [x] vm host won't evaluate - flake.nix:55 spells `hostNme` instead of `hostName`.
        Confirmed error: function 'mkHost' called without required argument 'hostName'.
 
-2. [ ] Plaintext user passwords - users/senna/default.nix:8 and
+2. [x] Plaintext user passwords - users/senna/default.nix:8 and
        users/miya/default.nix:8 use initialPassword = "senna"/"miya". Move to
        hashedPasswordFile backed by sops, like dshore.
 
