@@ -8,7 +8,6 @@
 	../../modules/apps/gaming.nix
     ../../modules/apps/sops-workstation.nix
 	../../modules/apps/vm.nix
-	../../users/senna/default.nix
   ];
 
   modules.dev.enable = true;
@@ -31,7 +30,7 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
-environment.sessionVariables = {
+  environment.sessionVariables = {
     LIBVA_DRIVER_NAME = "nvidia";
     XDG_SESSION_TYPE = "wayland";
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
@@ -39,10 +38,10 @@ environment.sessionVariables = {
     
     # Software cursor fallback in case hardware cursor flickers or stays invisible
     WLR_NO_HARDWARE_CURSORS = "1";
-HYPRCURSOR_ENABLED = "0";
+	HYPRCURSOR_ENABLED = "0";
 
-  # NVIDIA specific Wayland fixes
-  # GBM_BACKEND = "nvidia-drm";
+  	# NVIDIA specific Wayland fixes
+  	# GBM_BACKEND = "nvidia-drm";
 
   };
 
@@ -53,7 +52,7 @@ HYPRCURSOR_ENABLED = "0";
 
   environment.systemPackages = with pkgs; [
     btop
-tailscale
+	tailscale
   ];
 
 }

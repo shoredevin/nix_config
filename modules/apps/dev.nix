@@ -19,6 +19,11 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+
+	sops.secrets."opencode-desktop" = {
+      owner = "dshore";
+    };
+
     users.users = lib.genAttrs ([ "dshore" ] ++ cfg.users) (user: {
       packages = with pkgs; [
         postgresql
