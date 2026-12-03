@@ -60,7 +60,7 @@ P1 - High priority
        pendingUpdateNotification package. Also reconsider watching
        /nix/var/nix/profiles from a user path unit (common.nix:66) for all users.
 
-10. [ ] Auto-update inconsistencies - modules/core/auto-update.nix:29-33:
+10. [x] Auto-update inconsistencies - modules/core/auto-update.nix:29-33:
         dates = "00:00" but comment says 03:00; flake ref
         github:shoredevin/nix_config isn't branch-pinned; boot operations notify
         success but don't apply until reboot (message logic covers it, but confirm
@@ -74,7 +74,7 @@ P1 - High priority
         - bin/config.sh hardcodes $HOME/Documents/nix_config;
           bin/update-flake.sh uses hostname (FQDN) instead of hostname -s.
 
-12. [ ] Global scope too broad - allowUnfree, services.openssh,
+12. [x] Global scope too broad - allowUnfree, services.openssh,
         disko.nixosModules.disko, firefox, web-app helpers, and dev firewall ports
         (dev.nix:89-99) apply to every host. Scope to the hosts that need them;
         set PermitRootLogin = "prohibit-password"/"no" explicitly.
@@ -83,11 +83,11 @@ P1 - High priority
 P2 - Medium
 -----------
 
-13. [ ] Desktop module does too much - desktop.nix enables both COSMIC and
+13. [x] Desktop module does too much - desktop.nix enables both COSMIC and
         Hyprland. Set a defaultSession, ensure xdg-desktop-portal config, and don't
         ship rofi/quickshell/hyprlock to hosts that don't use them.
 
-14. [ ] Store hygiene - add nix.settings.auto-optimise-store = true (or
+14. [x] Store hygiene - add nix.settings.auto-optimise-store = true (or
         nix.optimise.automatic) alongside GC.
 
 15. [ ] Repo hygiene - remove/relocate dead files: hosts/example.nix (broken

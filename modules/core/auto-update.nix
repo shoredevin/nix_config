@@ -27,9 +27,9 @@ in {
 	system.autoUpgrade = {
 	  enable = true;
 	  dates = "00:00";
-	  persistent = true; # Runs missed updates immediately on boot if offline at 03:00
+	  persistent = true; # Runs missed updates immediately on boot if offline at 00:00
 	  randomizedDelaySec = "30min";
-	  flake = "github:shoredevin/nix_config";
+	  flake = "github:shoredevin/nix_config/main";
 	  operation = cfg.operation;
 	};
 

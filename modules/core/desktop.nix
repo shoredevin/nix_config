@@ -1,6 +1,9 @@
 { config, pkgs, lib, ... }:
 
-{
+let
+  launchWebapp = pkgs.callPackage ../../pkgs/launch-webapp/default.nix { };
+  makeWebapp = pkgs.callPackage ../../pkgs/make-webapp/default.nix { };
+in {
   # services.xserver.enable = true;
   # services.xserver.excludePackages = [ pkgs.xterm ];
   services.xserver.xkb = {
@@ -40,6 +43,8 @@
 
   environment.systemPackages = with pkgs; [
     libreoffice
+	launchWebapp
+	makeWebapp
   ];
 
 }
