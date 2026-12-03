@@ -54,7 +54,7 @@ in
     serviceConfig = {
       Type = "oneshot";
       ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
-      ExecStart = "/run/current-system/sw/bin/update-n";
+      ExecStart = "${pendingUpdateNotification}/bin/update-n";
     };
   };  
 
@@ -82,15 +82,11 @@ systemd.services.NetworkManager-wait-online.enable = false;
   };
 
   users.users.root = {
-    openssh.authorizedKeys.keys = [
-	  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB2gQThX+UZdmH1Vxkx9AB2zxDsfABvMwHY5ZJO8vt33 dshore@ED2025-013"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICLzinTEZyzErp3QyMRiEqOH2t8mqIE3DVQMYO8Ec2hD dshore@thunkpad"
-	  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICp/dR4f/hd1gDTCKJ4eCUvJqbDMuzh9brvgc3kYfKlS dshore@office"
-    ];
+    openssh.authorizedKeys.keys = config.myConfig.ssh.adminKeys;
   };
 
   sops = {
-    package = inputs.sops-nix.packages.${pkgs.system}.sops-install-secrets;
+    package = inputs.sops-nix.packages.${pkgs.stdenv.hostPlatform.system}.sops-install-secrets;
 
     defaultSopsFile = ../../secrets/secrets.yaml;
     defaultSopsFormat = "yaml";
@@ -98,11 +94,6 @@ systemd.services.NetworkManager-wait-online.enable = false;
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   };
 
-  sops.secrets.test_key_fun = {
-    mode = "0400";
-    owner = "dshore"; # Make sure this matches your local username
-  };
-  
   fonts.packages = [ pkgs.nerd-fonts.roboto-mono ];
 
   system.stateVersion = "25.05";

@@ -13,7 +13,7 @@ P0 - Broken / security
        users/miya/default.nix:8 use initialPassword = "senna"/"miya". Move to
        hashedPasswordFile backed by sops, like dshore.
 
-3. [ ] Jellyfin cert-sync is fragile/insecure - hosts/jellyfin/default.nix:182-193:
+3. [x] Jellyfin cert-sync is fragile/insecure - hosts/jellyfin/default.nix:182-193:
        - $? is checked after chmod, not rsync, so the reload gate is wrong.
        - Hardcodes root's private key /home/dshore/.ssh/id_ed25519 and server IP 45.56.99.207.
        - No set -euo pipefail, no after = [ "network-online.target" ]; nginx can
@@ -22,7 +22,7 @@ P0 - Broken / security
          sops-managed certs, or at minimum manage the key via sops and add
          ordering/dependency.
 
-4. [ ] Broken input reference in jellyfin - hosts/jellyfin/default.nix:4 uses
+4. [x] Broken input reference in jellyfin - hosts/jellyfin/default.nix:4 uses
        inputs.nixpkgs-legacy, but the flake only defines nix-legacy. It's
        currently unused (pkgs-legacy dead), so it doesn't fail - remove it or fix
        the name before someone uses it.
@@ -31,31 +31,31 @@ P0 - Broken / security
 P1 - High priority
 ------------------
 
-5. [ ] Servers import the full desktop stack - jellyfin, poo, vm all import
+5. [x] Servers import the full desktop stack - jellyfin, poo, vm all import
        modules/core/desktop.nix (COSMIC, Hyprland, printing, flatpak, avahi).
        Jellyfin even pulls firefox via shared-modules. Split a
        modules/core/server.nix baseline and keep desktop imports to desktop hosts.
 
-6. [ ] Unpinned container images - hosts/jellyfin/default.nix:73,112 use :latest.
+6. [x] Unpinned container images - hosts/jellyfin/default.nix:73,112 use :latest.
        Pin to explicit tags/digests for reproducibility.
 
-7. [ ] Consolidate nixpkgs inputs - you have nixpkgs (unstable 26.11), nix-legacy
+7. [-] Consolidate nixpkgs inputs - you have nixpkgs (unstable 26.11), nix-legacy
        (26.05), sops-nix following nix-legacy, and home-manager following unstable.
        This mixes package sets. Prefer one nixpkgs, or document why two are needed.
        Also nixosSystem { inherit system; } now warns ('system' renamed to
        'stdenv.hostPlatform.system'); use nixpkgs.hostPlatform.
 
-8. [ ] Secret/input cleanup:
-       - Remove leftover sops.secrets.test_key_fun (modules/core/common.nix:101).
+8. [-] Secret/input cleanup:
+       x Remove leftover sops.secrets.test_key_fun (modules/core/common.nix:101).
        - dev.nix:23 declares sops.secrets."opencode-desktop" but nothing consumes
          it - verify it exists in secrets.yaml or remove it (missing keys break
          activation).
        - .sops.yaml:5,7 has two entries commented thinkpad; one is likely thunkpad.
          Verify recipient keys.
-       - SSH authorized keys are duplicated in common.nix:85 and
+       x SSH authorized keys are duplicated in common.nix:85 and
          users/dshore/default.nix:17; centralize.
 
-9. [ ] Fragile update-n user service - common.nix:57 hardcodes
+9. [x] Fragile update-n user service - common.nix:57 hardcodes
        /run/current-system/sw/bin/update-n; use the store path from the
        pendingUpdateNotification package. Also reconsider watching
        /nix/var/nix/profiles from a user path unit (common.nix:66) for all users.

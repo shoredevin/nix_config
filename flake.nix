@@ -10,7 +10,7 @@
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nix-legacy";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
         url = "github:nix-community/disko";
@@ -20,11 +20,10 @@
 
   outputs = { self, nixpkgs, nix-legacy, home-manager, sops-nix, disko } @inputs:
     let
-      system = "x86_64-linux";
-
       shared-modules = [
         ./modules/core/common.nix
         ./modules/core/boot.nix
+		./modules/core/ssh-keys.nix
         ./modules/apps/firefox.nix
 		./users/dshore/default.nix
         
@@ -39,11 +38,11 @@
       ];
       
       mkHost = { hostName, diskDevice ? "/dev/sda", extraModules ? [ ] }: nixpkgs.lib.nixosSystem {
-        inherit system;
         specialArgs = { inherit inputs diskDevice; };
         modules = shared-modules ++ [
           ./hosts/${hostName}/default.nix
           { networking.hostName = hostName; }
+		  { nixpkgs.hostPlatform = "x86_64-linux"; }
         ] ++ extraModules;
       };
     in {

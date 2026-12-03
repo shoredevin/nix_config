@@ -1,0 +1,126 @@
+SOPS Secret Scoping TODO
+=========================
+
+Goal: split secrets into files whose recipients are only the hosts/users that
+actually need them. A host listed as a recipient can decrypt the whole file with
+its own host key, so recipient lists are the security boundary.
+
+NOTE: VM is intentionally excluded from this pass. It is not deployed yet.
+When it is used, add its age key and include it for dshore-password + ntfy_env.
+
+NOTE: .sops.yaml currently has two entries both labeled "thinkpad". Identify
+which key is thinkpad and which is thunkpad before finalizing recipient lists.
+
+
+Current secret -> consumer mapping
+----------------------------------
+
+dshore-password     all hosts (dshore is in shared-modules) -> keep broad
+senna-password      thinkpad, livingroom
+miya-password       thinkpad, livingroom
+ntfy_env            thinkpad, livingroom, jellyfin (+ vm later)
+user_age_key        office, thunkpad (sops-workstation)
+opencode-desktop    office, thunkpad (dev) but unused in repo
+test_key_fun        all hosts but unused in repo
+linode_api_token    jellyfin only -> already done in secrets/linode.yaml
+
+
+Target file layout
+------------------
+
+secrets/secrets.yaml  (common, keep broad)
+  - dshore-password
+  - recipients: all active host keys + user_dshore
+
+secrets/family.yaml
+  - senna-password
+  - miya-password
+  - recipients: user_dshore + thinkpad + livingroom
+
+secrets/auto-update.yaml
+  - ntfy_env
+  - recipients: user_dshore + thinkpad + livingroom + jellyfin
+  - add vm only when it is actually deployed
+
+secrets/workstation.yaml
+  - user_age_key
+  - recipients: user_dshore + office + thunkpad
+
+secrets/linode.yaml
+  - linode_api_token
+  - already done; recipients: user_dshore + jellyfin
+
+
+Cleanup candidates
+------------------
+
+- Delete test_key_fun if nothing consumes it (no references in the repo).
+- Delete opencode-desktop if nothing external reads /run/secrets/opencode-desktop.
+  If it is used, move it into secrets/workstation.yaml instead.
+
+
+Implementation steps
+--------------------
+
+1. Put specific creation rules BEFORE the generic rule in .sops.yaml.
+   sops uses the first matching rule, so the generic rule must stay last.
+
+   Suggested order:
+     - path_regex: secrets/linode\.yaml$
+     - path_regex: secrets/family\.yaml$
+     - path_regex: secrets/auto-update\.yaml$
+     - path_regex: secrets/workstation\.yaml$
+     - path_regex: secrets/[^/]+\.yaml$
+
+2. Create each new file with sops, then move the relevant keys into it.
+   Example: sops secrets/family.yaml
+
+3. Run updatekeys on each new file and verify the recipient list:
+     sops updatekeys secrets/family.yaml
+     sops updatekeys secrets/auto-update.yaml
+     sops updatekeys secrets/workstation.yaml
+
+4. Point each secret at its file using an unquoted path literal, e.g.:
+
+     # users/senna/default.nix
+     sops.secrets."senna-password".sopsFile = ../../secrets/family.yaml;
+
+     # users/miya/default.nix
+     sops.secrets."miya-password".sopsFile = ../../secrets/family.yaml;
+
+     # modules/core/auto-update.nix
+     sops.secrets.ntfy_env.sopsFile = ../../secrets/auto-update.yaml;
+
+     # modules/apps/sops-workstation.nix
+     sops.secrets."user_age_key".sopsFile = ../../secrets/workstation.yaml;
+
+   Do NOT quote these paths as strings; sopsFile requires a path.
+
+5. Remove moved keys from secrets/secrets.yaml and run:
+     sops updatekeys secrets/secrets.yaml
+
+6. Rebuild/evaluate affected hosts:
+     nix eval .#nixosConfigurations.thinkpad.config.system.build.toplevel.drvPath
+     nix eval .#nixosConfigurations.livingroom.config.system.build.toplevel.drvPath
+     nix eval .#nixosConfigurations.jellyfin.config.system.build.toplevel.drvPath
+     nix eval .#nixosConfigurations.office.config.system.build.toplevel.drvPath
+     nix eval .#nixosConfigurations.thunkpad.config.system.build.toplevel.drvPath
+
+7. Verify each file decrypts and recipients are as intended:
+     sops -d --extract '["senna-password"]' secrets/family.yaml >/dev/null && echo ok
+     sops -d --extract '["ntfy_env"]' secrets/auto-update.yaml >/dev/null && echo ok
+     sops -d --extract '["user_age_key"]' secrets/workstation.yaml >/dev/null && echo ok
+
+   Also inspect recipient metadata:
+     sed -n '/^sops:/,$p' secrets/family.yaml | grep recipient:
+     sed -n '/^sops:/,$p' secrets/auto-update.yaml | grep recipient:
+     sed -n '/^sops:/,$p' secrets/workstation.yaml | grep recipient:
+
+
+Do not forget
+-------------
+
+- user_dshore should stay a recipient in every file so you can edit them.
+- "thinkpad" host keys need to be identified correctly before writing the
+  recipient lists for family.yaml, auto-update.yaml, and workstation.yaml.
+- Commit the new encrypted files and config changes together.

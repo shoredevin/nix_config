@@ -4,7 +4,7 @@ let
   cfg = config.modules.dev;
 
   legacy-pkgs = import inputs.nix-legacy {
-    system = pkgs.system;
+    system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
   };
 in {

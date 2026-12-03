@@ -1,11 +1,5 @@
 { config, pkgs, inputs, ... }:
 
-let
-  pkgs-legacy = import inputs.nixpkgs-legacy {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
-in
 {
   imports = [
     ./hardware-configuration.nix
@@ -70,7 +64,7 @@ in
 
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.arm-rippers = {
-    image = "automaticrippingmachine/automatic-ripping-machine:latest";
+    image = "docker.io/automaticrippingmachine/automatic-ripping-machine:2.25.0@sha256:802f6edfc7efd320bed832d1add9364f50d883587c890b546cd27fcc59441cf0";
     autoStart = true;
 
     ports = [
@@ -109,7 +103,7 @@ in
 virtualisation.oci-containers = {
   containers = {
     nicotine-plus = {
-      image = "ghcr.io/fletchto99/nicotine-plus-docker:latest"; # Use the appropriate tag/image reference
+      image = "ghcr.io/fletchto99/nicotine-plus-docker:3.3.11@sha256:3b2ef3ac02c183fb22311b618c1cf936bda11341beb7c0999b8493774f6de371";
       autoStart = true;
       ports = [
         "6080:6080" # Web UI (HTTP)
