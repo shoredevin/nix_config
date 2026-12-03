@@ -38,7 +38,7 @@ in
     htop
     fastfetch
     tree
-    (pkgs.writeShellScriptBin "bootstrap-host" (builtins.readFile ../../bin/bootstrap-host.sh))
+    (pkgs.writeShellScriptBin "bootstrap-host" (builtins.readFile ../../bin/new_bootstrap-host.sh))
     (pkgs.writeShellScriptBin "config" (builtins.readFile ../../bin/config.sh))
 	(pkgs.writeShellScriptBin "update-flake" (builtins.readFile ../../bin/update-flake.sh))
     # launchWebapp
