@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
 if [ -z "$1" ]; then
-  hostname=$(hostname)
+  hostname=$(hostname -s)
 else
   if [ "$1" = "-u" ]; then
-  	hostname=$(hostname)
+  	hostname=$(hostname -s)
   else
     hostname=$1
   fi
