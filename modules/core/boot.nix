@@ -11,7 +11,7 @@
     efi.canTouchEfiVariables = true;
   };
 
-  boot.initrd.systemd.enable = true;
+  # boot.initrd.systemd.enable = true;
 
   # Universal parameters safe for ALL hosts
   boot.kernelParams = [

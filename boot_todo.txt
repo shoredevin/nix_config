@@ -1,0 +1,125 @@
+new_bootstrap_host.sh cleanup
+=============================
+
+Goal: make bin/new_bootstrap_host.sh the supported bootstrap flow now that we are
+moving to nixos-anywhere. It currently works for a basic install but has a real
+bug and several misleading/unfinished pieces.
+
+Concrete bugs
+-------------
+
+[ ] HOST_DIR is used but never defined.
+    Line: echo " Host Directory:    ${HOST_DIR}"
+    It expands to empty today, and would abort under `set -u`.
+    Fix: define after argument parsing:
+        HOST_DIR="./hosts/${HOST_NAME}"
+
+[ ] The actual nixos-anywhere command generates hardware config into the wrong
+    host path:
+        ./hosts/nixos-installer/hardware-configuration.nix
+    It should write to the host being bootstrapped:
+        "${HOST_DIR}/hardware-configuration.nix"
+    Also create the directory first:
+        mkdir -p "${HOST_DIR}"
+
+[ ] The preview and the real command disagree on the target user.
+    - str uses ${HOST_NAME}@${HOST_IP}
+    - the real command uses root@${HOST_IP}
+    - -u / TARGET_USER is parsed but ignored
+    nixos-anywhere normally expects root. Pick one:
+      * remove -u and target root@${HOST_IP}, or
+      * use ${TARGET_USER}@${HOST_IP} only if that user can do what
+        nixos-anywhere needs.
+    Right now -u is misleading.
+
+Other issues
+------------
+
+[ ] Add strict mode and repo-root cd, like the old script:
+        set -euo pipefail
+        SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+        cd "${REPO_ROOT}"
+
+[ ] Remove or implement -b / BRANCH. It is unused because the command uses the
+    local flake (.), not a git branch.
+
+[ ] Remove or fix the str preview/echo. It currently does not match the real
+    command.
+
+[ ] Verify the host config exists before starting:
+        [ -f "${HOST_DIR}/default.nix" ] || {
+          echo "Error: ${HOST_DIR}/default.nix not found." >&2
+          exit 1
+        }
+    Also ensure nixosConfigurations.${HOST_NAME} exists in flake.nix.
+
+Sops / age-key gap (important)
+------------------------------
+
+[ ] The script does not prepare the new host's SSH host key for sops.
+    nixos-anywhere installs the system, and sops decrypts using the host key in
+    /etc/ssh/ssh_host_ed25519_key. If that key is not a recipient in .sops.yaml,
+    sops-install-secrets can fail on first boot, and dshore-password is
+    neededForUsers so activation/login can be affected.
+
+    Two options:
+      * Port the get-age-key.sh flow into this script:
+          - generate a host key locally
+          - derive the age key with ssh-to-age
+          - add it to .sops.yaml
+          - sops updatekeys for all secret files
+          - inject the host key with nixos-anywhere --extra-files
+      * Or use nixos-anywhere --copy-host-keys, derive the age key from the
+        installer's host key (ssh-keyscan), add it to .sops.yaml, and run
+        sops updatekeys before installing.
+
+Minimal corrected core
+----------------------
+
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+    cd "${REPO_ROOT}"
+
+    HOST_NAME=""
+    HOST_IP=""
+
+    usage() { ... }  # drop -u and -b unless implemented
+
+    while getopts "h:i:?" opt; do
+      case "$opt" in
+        h) HOST_NAME="$OPTARG" ;;
+        i) HOST_IP="$OPTARG" ;;
+        ?) usage ;;
+      esac
+    done
+
+    [ -n "$HOST_NAME" ] && [ -n "$HOST_IP" ] || usage
+
+    HOST_DIR="./hosts/${HOST_NAME}"
+    mkdir -p "${HOST_DIR}"
+
+    [ -f "${HOST_DIR}/default.nix" ] || {
+      echo "Error: ${HOST_DIR}/default.nix not found." >&2
+      exit 1
+    }
+
+    nix run github:nix-community/nixos-anywhere -- \
+      --generate-hardware-config nixos-generate-config \
+      "${HOST_DIR}/hardware-configuration.nix" \
+      --flake ".#${HOST_NAME}" \
+      --target-host "root@${HOST_IP}"
+
+Before relying on it
+--------------------
+
+[ ] Fix the wrong hardware-config path.
+[ ] Define HOST_DIR.
+[ ] Remove/fix the misleading -u option.
+[ ] Add set -euo pipefail and repo-root cd.
+[ ] Add the sops age-key step.
+[ ] Delete bin/0_delete/bootstrap-host.sh only after this script is the
+    intended replacement.
