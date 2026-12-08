@@ -20,6 +20,13 @@
   };
 
   services.xserver.videoDrivers = ["nvidia"];
+
+  # hardware.nvidia only adds these to boot.kernelModules when
+  # services.xserver.enable is true. This host runs Wayland/COSMIC without
+  # X11, so load them explicitly before greetd starts. Otherwise cosmic-comp
+  # can start before nvidia-drm is ready and the greeter exits with
+  # "Backend initialized without output".
+  boot.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_drm" ];
   
   hardware.nvidia = {
     modesetting.enable = true;
