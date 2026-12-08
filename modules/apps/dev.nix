@@ -34,7 +34,6 @@ in {
         androidStudioPackages.stable
         sops
         age
-
         neovim
         ripgrep
         fd
@@ -43,7 +42,7 @@ in {
         gnumake
         tree-sitter
 		lmstudio
-    	legacy-pkgs.opencode
+    	opencode
 		nicotine-plus
 		(pkgs.writeShellScriptBin "bootstrap-host" (builtins.readFile ../../bin/new_bootstrap_host.sh))
 		(pkgs.writeShellScriptBin "config" (builtins.readFile ../../bin/config.sh))

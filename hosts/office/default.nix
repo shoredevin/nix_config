@@ -8,6 +8,7 @@
 	../../modules/apps/gaming.nix
     ../../modules/apps/sops-workstation.nix
 	../../modules/apps/vm.nix
+	../../users/senna/default.nix
   ];
 
   modules.dev.enable = true;

@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "cosmic-greeter-switch": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796676092,
+        "narHash": "sha256-rydLOGlk1zxNtbWROdLf1FpyWt04xFRmHVambafsEp0=",
+        "owner": "shoredevin",
+        "repo": "cosmic-greeter-switch",
+        "rev": "2d0236338510bb0a8b69a920365b7f0857d46a37",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shoredevin",
+        "repo": "cosmic-greeter-switch",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -75,6 +95,7 @@
     },
     "root": {
       "inputs": {
+        "cosmic-greeter-switch": "cosmic-greeter-switch",
         "disko": "disko",
         "home-manager": "home-manager",
         "nix-legacy": "nix-legacy",

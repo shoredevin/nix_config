@@ -16,9 +16,13 @@
         url = "github:nix-community/disko";
         inputs.nixpkgs.follows = "nixpkgs";
       };
+	cosmic-greeter-switch = {
+    	url = "github:shoredevin/cosmic-greeter-switch";
+  		inputs.nixpkgs.follows = "nixpkgs";
+	};
   };
 
-  outputs = { self, nixpkgs, nix-legacy, home-manager, sops-nix, disko } @inputs:
+  outputs = { self, nixpkgs, nix-legacy, home-manager, sops-nix, disko, cosmic-greeter-switch } @inputs:
     let
       shared-modules = [
         ./modules/core/common.nix
@@ -35,6 +39,7 @@
 	  
 		sops-nix.nixosModules.sops
         disko.nixosModules.disko
+		cosmic-greeter-switch.nixosModules.default
       ];
       
       mkHost = { hostName, diskDevice ? "/dev/sda", extraModules ? [ ] }: nixpkgs.lib.nixosSystem {
