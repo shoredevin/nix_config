@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796676092,
-        "narHash": "sha256-rydLOGlk1zxNtbWROdLf1FpyWt04xFRmHVambafsEp0=",
+        "lastModified": 1796754891,
+        "narHash": "sha256-VlTGJiRhRi42heVW96N0ntl95eoLB6VsFGP7LcYc75k=",
         "owner": "shoredevin",
         "repo": "cosmic-greeter-switch",
-        "rev": "2d0236338510bb0a8b69a920365b7f0857d46a37",
+        "rev": "c83f6885eb2ce6c96cd4b03e1d20b62bc714a0ab",
         "type": "github"
       },
       "original": {
