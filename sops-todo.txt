@@ -91,7 +91,7 @@ Implementation steps
      # modules/core/auto-update.nix
      sops.secrets.ntfy_env.sopsFile = ../../secrets/auto-update.yaml;
 
-     # modules/apps/sops-workstation.nix
+     # modules/apps/sops-workstation/default.nix
      sops.secrets."user_age_key".sopsFile = ../../secrets/workstation.yaml;
 
    Do NOT quote these paths as strings; sopsFile requires a path.

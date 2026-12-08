@@ -28,7 +28,7 @@
         ./modules/core/common.nix
         ./modules/core/boot.nix
 		./modules/core/ssh-keys.nix
-        ./modules/apps/firefox.nix
+        ./modules/apps/firefox/default.nix
 		./users/dshore/default.nix
         
 		home-manager.nixosModules.home-manager {

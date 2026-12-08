@@ -4,9 +4,9 @@
   imports = [
 	./hardware-configuration.nix
 	../../modules/core/desktop.nix
-	../../modules/apps/dev.nix
-	../../modules/apps/sops-workstation.nix
-	../../modules/apps/vm.nix
+	../../modules/apps/dev/default.nix
+	../../modules/apps/sops-workstation/default.nix
+	../../modules/apps/vm/default.nix
   ];
 
   modules.dev.enable = true;

@@ -1,11 +1,16 @@
 { config, pkgs, lib, ... }:
 
 let
+
   launchWebapp = pkgs.callPackage ../../pkgs/launch-webapp/default.nix { };
   makeWebapp = pkgs.callPackage ../../pkgs/make-webapp/default.nix { };
+
 in {
-  # services.xserver.enable = true;
-  # services.xserver.excludePackages = [ pkgs.xterm ];
+
+  imports = [
+	../apps/office-productivity/default.nix
+  ];
+
   services.xserver.xkb = {
     layout = "us";
     variant = "";
@@ -24,26 +29,10 @@ in {
     pulse.enable = true;
   };
 
-  services.avahi = {
-    enable = true;
-    nssmdns4 = true;
-    openFirewall = true;
-  };
-
-  services.printing = {
-    enable = true;
-    drivers = with pkgs; [
-      cups-filters
-      cups-browsed
-    ];
-  };
-
   services.flatpak.enable = true;
 
 
   environment.systemPackages = with pkgs; [
-    libreoffice
-	simple-scan
 	launchWebapp
 	makeWebapp
   ];

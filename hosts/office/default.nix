@@ -4,10 +4,10 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/core/desktop.nix
-    ../../modules/apps/dev.nix
-	../../modules/apps/gaming.nix
-    ../../modules/apps/sops-workstation.nix
-	../../modules/apps/vm.nix
+    ../../modules/apps/dev/default.nix
+	../../modules/apps/gaming/default.nix
+    ../../modules/apps/sops-workstation/default.nix
+	../../modules/apps/vm/default.nix
 	../../users/senna/default.nix
   ];
 
