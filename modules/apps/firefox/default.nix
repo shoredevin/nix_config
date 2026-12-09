@@ -174,6 +174,39 @@ in {
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/${catppuccinTheme.slug}/latest.xpi";
         };
       };
+
+      # Force_installed themes are only switched on when Firefox first installs
+      # them. If the theme is already present but another theme is active (for
+      # example after changing the accent in this config), the policy does not
+      # re-activate it, and extensions.activeThemeID is just a bookkeeping pref
+      # rather than something Firefox reads to select a theme. Enabling the
+      # add-on through AddonManager on each startup makes the config stick.
+      autoConfig = lib.mkIf cfg.enable ''
+        // Activate the Catppuccin theme configured by NixOS.
+        (function () {
+          const themeId = "${catppuccinTheme.id}";
+
+          function activateTheme() {
+            try {
+              const { AddonManager } = ChromeUtils.importESModule(
+                "resource://gre/modules/AddonManager.sys.mjs"
+              );
+              AddonManager.getAddonByID(themeId).then(addon => {
+                if (addon && !addon.isActive) {
+                  addon.enable();
+                }
+              });
+            } catch (e) {
+              // Never let theme selection break Firefox startup.
+            }
+          }
+
+          Services.obs.addObserver(function onStartup() {
+            Services.obs.removeObserver(onStartup, "browser-delayed-startup-finished");
+            activateTheme();
+          }, "browser-delayed-startup-finished");
+        })();
+      '';
     };
   };
 }

@@ -13,10 +13,10 @@
 
   modules.dev.enable = true;
 
-  modules.firefox.catppuccin = {
-	flavor = "mocha";
-	accent = "mauve";
-  };
+#  modules.firefox.catppuccin = {
+#	flavor = "mocha";
+#	accent = "mauve";
+#  };
 
   systemd.services.systemd-suspend.environment.SYSTEMD_SLEEP_FREEZE_USER_SESSIONS = "false";
   
