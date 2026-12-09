@@ -11,6 +11,11 @@
 
   modules.dev.enable = true;
 
+  modules.firefox.catppuccin = {
+   flavor = "mocha";
+   accent = "mauve";
+  };
+
   boot.blacklistedKernelModules = [ "raydium_i2c_ts" ];
 
   services.power-profiles-daemon.enable = false;
