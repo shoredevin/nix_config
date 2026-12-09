@@ -13,7 +13,7 @@
 
   modules.dev.enable = true;
 
-  modules.firefox.cattpuccin = {
+  modules.firefox.catppuccin = {
 	flavor = "mocha";
 	accent = "mauve";
   };
