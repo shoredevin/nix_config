@@ -47,11 +47,35 @@
   services.jellyfin.enable = true;
   networking.firewall.allowedTCPPorts = [ 80 443 6081 8080 8096 8920 47990 ];
 
+  # Intel VAAPI support for Sunshine's hardware encoder.
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+    ];
+  };
+
+  environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
+
+  # Sunshine is a systemd user service, so by default it can start under any
+  # user with a graphical session. Restrict it to dshore so it does not also
+  # try to run under arm and fight over the same Sunshine ports.
+  systemd.user.services.sunshine.unitConfig.ConditionUser = "dshore";
+
   services.sunshine = {
     enable = true;
     autoStart = true;
     capSysAdmin = true;
     openFirewall = true;
+    settings = {
+      # The xdg-desktop-portal ScreenCast path does not work reliably with
+      # this COSMIC session, so capture the DRM/KMS output directly.
+      capture = "kms";
+
+      # Allow the web UI to be reached by LAN address/name. Without these,
+      # pairing fails with "CSRF Protection Error".
+      csrf_allowed_origins = "https://192.168.50.214:47990,https://jellyfin:47990,https://jellyfin.local:47990";
+    };
   };
 
   environment.systemPackages = with pkgs; [

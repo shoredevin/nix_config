@@ -44,6 +44,7 @@ in {
 		lmstudio
     	opencode
 		nicotine-plus
+		moonlight-qt
 		(pkgs.writeShellScriptBin "bootstrap-host" (builtins.readFile ../../../bin/new_bootstrap_host.sh))
 		(pkgs.writeShellScriptBin "config" (builtins.readFile ../../../bin/config.sh))
 		(pkgs.writeShellScriptBin "update-flake" (builtins.readFile ../../../bin/update-flake.sh))
