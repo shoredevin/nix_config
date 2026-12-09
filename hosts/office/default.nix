@@ -13,6 +13,11 @@
 
   modules.dev.enable = true;
 
+  modules.firefox.catpuccin = {
+	flavor = "mocha";
+	accent = "mauve";
+  };
+
   systemd.services.systemd-suspend.environment.SYSTEMD_SLEEP_FREEZE_USER_SESSIONS = "false";
   
   hardware.graphics = { 
