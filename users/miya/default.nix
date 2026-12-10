@@ -3,6 +3,7 @@
 {
 
   sops.secrets."miya-password" = {
+    sopsFile = ../../secrets/family.yaml;
     neededForUsers = true; # Critical: makes the secret available during user creation on boot
   };
 

@@ -21,6 +21,7 @@ in {
   config = lib.mkIf cfg.enable {
 
 	sops.secrets."opencode-desktop" = {
+      sopsFile = ../../../secrets/workstation.yaml;
       owner = "dshore";
     };
 

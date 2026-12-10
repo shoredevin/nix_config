@@ -20,6 +20,7 @@ in {
 
   config = lib.mkIf cfg.enable {
 	sops.secrets.ntfy_env = {
+	  sopsFile = ../../secrets/auto-update.yaml;
  	  mode = "0400";
 	  owner = "root";
 	};
