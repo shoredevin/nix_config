@@ -46,7 +46,7 @@
 
   # Services & Firewall
   services.jellyfin.enable = true;
-  networking.firewall.allowedTCPPorts = [ 80 443 6081 8080 8096 8920 47990 ];
+  networking.firewall.allowedTCPPorts = [ 80 443 6081 8080 8096 8123 8482 8920 47990 ];
 
   # Intel VAAPI support for Sunshine's hardware encoder.
   hardware.graphics = {
@@ -82,6 +82,14 @@
   environment.systemPackages = with pkgs; [
     hello
     cowsay
+    # System-wide COSMIC power defaults for all users: never suspend on AC or
+    # battery. cosmic-config falls back to these files from XDG_DATA_DIRS when
+    # a user has no local override.
+    (runCommand "cosmic-power-defaults" { } ''
+      mkdir -p "$out/share/cosmic/com.system76.CosmicIdle/v1"
+      printf 'None' > "$out/share/cosmic/com.system76.CosmicIdle/v1/suspend_on_ac_time"
+      printf 'None' > "$out/share/cosmic/com.system76.CosmicIdle/v1/suspend_on_battery_time"
+    '')
   ];
 
   # Docker & Declarative ARM Container
@@ -156,11 +164,16 @@ virtualisation.oci-containers = {
     mode = "0400";
   };
 
+  sops.secrets.hamh-token = {
+	sopsFile = ../../secrets/secrets.yaml;
+	mode = "0400";
+  };
+
   security.acme = {
     acceptTerms = true;
     certs."theshore.family" = {
       domain = "jellyfin.theshore.family";
-      extraDomainNames = [ "ripper.theshore.family" ];
+      extraDomainNames = [ "ripper.theshore.family" "matter.theshore.family" "ha.theshore.family" ];
       dnsProvider = "linode";
       dnsResolver = "1.1.1.1:53";
       credentialFiles."LINODE_TOKEN_FILE" = config.sops.secrets.linode_api_token.path;
@@ -194,6 +207,36 @@ virtualisation.oci-containers = {
         };
       };
 
+      "matter.theshore.family" = {
+        forceSSL = true;
+        useACMEHost = "theshore.family";
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:8482";
+          proxyWebsockets = true; # Required for Jellyfin real-time sync / websockets
+          extraConfig = ''
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+          '';
+        };
+      };
+
+      "ha.theshore.family" = {
+        forceSSL = true;
+        useACMEHost = "theshore.family";
+        locations."/" = {
+          proxyPass = "http://127.0.0.1:8123";
+          proxyWebsockets = true; # Required for Jellyfin real-time sync / websockets
+          extraConfig = ''
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+          '';
+        };
+      };
+
       "ripper.theshore.family" = {
         forceSSL = true;
         useACMEHost = "theshore.family";
@@ -209,5 +252,40 @@ virtualisation.oci-containers = {
       };
     };
   };
+
+services.home-assistant = {
+    enable = true;
+    # TCP 8123 is opened in networking.firewall.allowedTCPPorts above.
+    extraComponents = [
+      "default_config"
+      "met"
+      "radio_browser"
+      "zha"
+      "isal"
+    ];
+    config = {
+      default_config = {};
+    };
+  };
+
+  services.home-assistant-matter-hub = {
+    enable = true;
+    openFirewall = true; # opens TCP/UDP 5540 for Matter commissioning
+    accessTokenFile = "/run/secrets/hamh-token"; # adjust to your secret path
+    settings = {
+      homeAssistantUrl = "http://127.0.0.1:8123";
+      # Allow the public hostname when accessed through the nginx reverse proxy.
+      httpAllowedHosts = [ "matter.theshore.family" ];
+      # Optional: filter so only lights/switches are sent to Google Home
+      # includeLabels = [ "google-home" ];
+    };
+  };
+
+  # Avahi helps Matter mDNS discovery between your server and Google Home Minis
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+  };
+
 
 }

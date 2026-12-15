@@ -2,7 +2,8 @@
   description = "A very basic flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    # nixos-unstable is lagging behind the HA 2026.12.2 security fix.
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
     nix-legacy.url = "github:NixOS/nixpkgs/nixos-26.05";
     home-manager = { 
       url = "github:nix-community/home-manager/master";
@@ -40,6 +41,17 @@
 		sops-nix.nixosModules.sops
         disko.nixosModules.disko
 		cosmic-greeter-switch.nixosModules.default
+        # cosmic-greeter-switch is based on cosmic-greeter 1.11.0, so keep the
+        # 1.11.0 cargo vendor hash even though nixpkgs moved to 1.12.0.
+        ({ lib, ... }: {
+          nixpkgs.overlays = lib.mkAfter [
+            (final: prev: {
+              cosmic-greeter = prev.cosmic-greeter.overrideAttrs (_: {
+                cargoHash = "sha256-SolJzpwXhtziALioyBJt6lhLpiwLN2VnepYCSPxvYyQ=";
+              });
+            })
+          ];
+        })
       ];
       
       mkHost = { hostName, diskDevice ? "/dev/sda", extraModules ? [ ] }: nixpkgs.lib.nixosSystem {

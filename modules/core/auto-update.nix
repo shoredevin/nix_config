@@ -40,6 +40,25 @@ in {
 	  serviceConfig = {
 	    # Load credentials into service
 	    EnvironmentFile = config.sops.secrets.ntfy_env.path;
+
+	    # NetworkManager-wait-online is disabled globally to speed up boot, so
+	    # network-online.target is reached before Wi-Fi/DNS is actually usable.
+	    # Wait for GitHub to be reachable; otherwise Nix silently falls back to a
+	    # cached (possibly stale) flake and can roll the system back to an old
+	    # generation.
+	    ExecStartPre = pkgs.writeShellScript "wait-for-network" ''
+	      i=0
+	      while [ "$i" -lt 60 ]; do
+	        if ${pkgs.curl}/bin/curl -fsS --max-time 5 \
+	          https://api.github.com/repos/shoredevin/nix_config/commits/main >/dev/null; then
+	          exit 0
+	        fi
+	        i=$((i + 1))
+	        ${pkgs.coreutils}/bin/sleep 5
+	      done
+	      echo "Network/GitHub unavailable; refusing to upgrade from cached flake." >&2
+	      exit 1
+	    '';
 	 
 	  ExecStartPost = pkgs.writeShellScript "ntfy-success-hook" ''
 	    ${pkgs.curl}/bin/curl -s \
