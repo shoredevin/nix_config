@@ -4,7 +4,6 @@
   inputs = {
     # nixos-unstable is lagging behind the HA 2026.12.2 security fix.
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
-    nix-legacy.url = "github:NixOS/nixpkgs/nixos-26.05";
     home-manager = { 
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,7 +22,7 @@
 	};
   };
 
-  outputs = { self, nixpkgs, nix-legacy, home-manager, sops-nix, disko, cosmic-greeter-switch } @inputs:
+  outputs = { self, nixpkgs, home-manager, sops-nix, disko, cosmic-greeter-switch } @inputs:
     let
       shared-modules = [
         ./modules/core/common.nix

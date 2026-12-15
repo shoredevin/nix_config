@@ -1,12 +1,7 @@
-{ config, pkgs, inputs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   cfg = config.modules.dev;
-
-  legacy-pkgs = import inputs.nix-legacy {
-    system = pkgs.stdenv.hostPlatform.system;
-    config.allowUnfree = true;
-  };
 in {
   options.modules.dev = {
     enable = lib.mkEnableOption "Dev utils";
