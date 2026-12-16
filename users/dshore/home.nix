@@ -81,6 +81,7 @@
       devin = "ll /etc/nixos";
       dude = "echo hello";
       nu = "~/Documents/nix_config/updateFlake.sh -u";
+	  ru = "remote-update";
     };
   };
 

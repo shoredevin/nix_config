@@ -254,19 +254,28 @@ virtualisation.oci-containers = {
   };
 
 services.home-assistant = {
-    enable = true;
-    # TCP 8123 is opened in networking.firewall.allowedTCPPorts above.
-    extraComponents = [
-      "default_config"
-      "met"
-      "radio_browser"
-      "zha"
-      "isal"
-    ];
-    config = {
-      default_config = {};
-    };
+  enable = true;
+  extraComponents = [
+    "default_config"
+    "met"
+    "radio_browser"
+    "zha"
+    "isal"
+    "bluetooth"
+    "bluetooth_adapters"
+    "govee_ble"
+	"ntfy"
+  ];
+  extraPackages = ps: with ps; [
+    bleak-retry-connector
+    govee-ble
+    aiontfy
+  ];
+  config = {
+    default_config = {};
+	automation = "!include automations.yaml";
   };
+};
 
   services.home-assistant-matter-hub = {
     enable = true;

@@ -2,6 +2,11 @@
 
 let
   cfg = config.modules.dev;
+
+  bootstrapHost = pkgs.callPackage ../../../pkgs/bootstrap-host/default.nix { };
+  configEditor = pkgs.callPackage ../../../pkgs/config/default.nix { };
+  updateFlake = pkgs.callPackage ../../../pkgs/update-flake/default.nix { };
+  remoteUpdate = pkgs.callPackage ../../../pkgs/remote-update/default.nix { };
 in {
   options.modules.dev = {
     enable = lib.mkEnableOption "Dev utils";
@@ -41,9 +46,10 @@ in {
     	opencode
 		nicotine-plus
 		moonlight-qt
-		(pkgs.writeShellScriptBin "bootstrap-host" (builtins.readFile ../../../bin/new_bootstrap_host.sh))
-		(pkgs.writeShellScriptBin "config" (builtins.readFile ../../../bin/config.sh))
-		(pkgs.writeShellScriptBin "update-flake" (builtins.readFile ../../../bin/update-flake.sh))
+		bootstrapHost
+		configEditor
+		updateFlake
+	    remoteUpdate
       ];
       
       extraGroups = [ "docker" ];
