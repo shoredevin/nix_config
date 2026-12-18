@@ -3,7 +3,7 @@
 
   inputs = {
     # nixos-unstable is lagging behind the HA 2026.12.2 security fix.
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     home-manager = { 
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
