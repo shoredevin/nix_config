@@ -36,7 +36,7 @@
 
   # Enforce numeric 1000:1000 explicitly in tmpfiles rules
 	systemd.tmpfiles.rules = [
-	  "d /home/arm 2775 1000 media - -"
+	  "d /home/arm 2775 1000 arm - -"
 	  "d /home/arm/config 2775 1000 arm - -"
 	  "d /home/arm/logs 2775 1000 media - -"
 	  "d /home/arm/media 2775 1000 media - -"

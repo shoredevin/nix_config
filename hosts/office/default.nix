@@ -1,6 +1,8 @@
 { config, pkgs, lib, ... }:
 
-{ 
+let
+  dood = pkgs.callPackage ../../pkgs/dood/default.nix { };
+in { 
   imports = [
     ./hardware-configuration.nix
     ../../modules/core/desktop.nix
@@ -52,6 +54,7 @@
   environment.systemPackages = with pkgs; [
     btop
 	tailscale
+	dood  
   ];
 
 }
