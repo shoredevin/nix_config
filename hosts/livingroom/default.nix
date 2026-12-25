@@ -7,6 +7,7 @@
         ../../modules/core/auto-update.nix
         ../../users/miya/default.nix
         ../../users/senna/default.nix
+		../../modules/apps/gaming/default.nix
     ];
 
 	modules.auto-update = {
